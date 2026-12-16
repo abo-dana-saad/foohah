@@ -54,7 +54,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;b
 <script>
 /* التخزين: نسخة على الجهاز + مزامنة مع الخادم */
 {
-const K='foohah:',$=s=>document.querySelector(s),ls={get:k=>{try{return localStorage.getItem(K+k)}catch{return null}},set:(k,v)=>localStorage.setItem(K+k,v),del:k=>localStorage.removeItem(K+k)};
+const K='foohah2:',$=s=>document.querySelector(s),ls={get:k=>{try{return localStorage.getItem(K+k)}catch{return null}},set:(k,v)=>localStorage.setItem(K+k,v),del:k=>localStorage.removeItem(K+k)};
+/* مفاتيح النسخة السابقة: تُنقل الجلسة والتعديلات المعلقة، حتى لا تؤثر نافذة قديمة مفتوحة على هذه */
+try{Object.keys(localStorage).filter(k=>k.startsWith('foohah:')).forEach(k=>{const n='foohah2:'+k.slice(7);if(k!=='foohah:cache'&&localStorage.getItem(n)==null)localStorage.setItem('foohah2:'+k.slice(7),localStorage.getItem(k));localStorage.removeItem(k)})}catch{}
 let token=ls.get('token'),base={epoch:'',rev:-1,docs:{}},subs=[],loaded=false,busy=false,again=false,tm=0,fail=0;
 try{const c=JSON.parse(ls.get('cache'));if(c&&c.docs){base=c;loaded=true}}catch{}
 const qkeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(K+'q:'))a.push(k.slice(K.length))}return a.sort()};
@@ -69,7 +71,7 @@ const later=ms=>{clearTimeout(tm);tm=setTimeout(sync,ms)};
 async function sync(){if(!token||!window.SERVER)return;if(busy){again=true;return}busy=true;
 try{await(navigator.locks?navigator.locks.request('foohah-sync',round):round())}catch(e){fail++;later(Math.min(60000,3000*fail))}finally{busy=false;status();if(again){again=false;later(50)}}}
 async function round(){const ks=qkeys().slice(0,80),ops=ks.map(k=>JSON.parse(ls.get(k))),r=await call({action:'sync',token,epoch:base.epoch,rev:base.rev,ops});
-if(r.error==='auth'){token=null;ls.del('token');gate('انتهت مدة الدخول. سجّل دخولك من جديد، وما كتبته محفوظ.');return}if(r.error)throw Error(r.error);
+if(r.error==='auth'){const n=ls.get('token');if(n&&n!==token){token=n;later(50);return}token=null;ls.del('token');gate('انتهت مدة الدخول. سجّل دخولك من جديد، وما كتبته محفوظ.');return}if(r.error)throw Error(r.error);
 const d=r.full?{}:{...base.docs};r.docs.forEach(([c,i,x])=>{if(x)d[c+'/'+i]=x;else delete d[c+'/'+i]});const ch=r.full||r.docs.length||ks.length||!loaded;base={epoch:r.epoch,rev:r.rev,docs:d};ks.forEach(k=>ls.del(k));fail=0;loaded=true;
 if(ch){try{ls.set('cache',JSON.stringify(base))}catch{ls.del('cache')}emit()}
 if(r.bad.length)window.notify?.('تعذر حفظ '+r.bad.length+' من التعديلات في الخادم');if(qkeys().length)later(50);else later(60000)}
