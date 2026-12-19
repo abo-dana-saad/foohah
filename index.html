@@ -144,7 +144,7 @@ lowDef=m=>m==='جرام'?500:m==='تولة'?36:set.low,lowOf=p=>p.min??lowDef(mo
 /* الأوقية 28 جراماً في كل المنتجات: ما حُفظ بوزن سابق (30 أو 28.35) يُقرأ 28 */
 const ozQ=z=>z.label==='أوقية'&&[30,28.35,28.34].includes(z.qty)?OZ:z.label==='نصف أوقية'&&[15,14.17].includes(z.qty)?OZ/2:z.qty;
 const ozFix=p=>{if(p.unit!=='جرام'||!(p.sizes||[]).some(z=>ozQ(z)!==z.qty))return p;const a=p.sizes[0],sizes=p.sizes.map(z=>({...z,qty:ozQ(z)}));return{...p,sizes,price:Math.abs(p.price-r2(a.price/a.qty))<.011?r2(sizes[0].price/sizes[0].qty):p.price}};
-const same=t=>String(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\s]/g,'').toLowerCase(),amt=(n,u)=>u==='تولة'?q(r2(n/12))+' تولة':u==='جرام'&&Math.abs(n)>=1000?q(n/1000)+' كيلو':q(n)+' '+(u||'');
+const same=t=>String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\s]/g,'').toLowerCase(),amt=(n,u)=>u==='تولة'?q(r2(n/12))+' تولة':u==='جرام'&&Math.abs(n)>=1000?q(n/1000)+' كيلو':q(n)+' '+(u||'');
 const KIND={general:'خصم عام',special:'خصم خاص',occasion:'مناسبة',code:'كود خصم'};
 const OCC=[['يوم التأسيس','02-22'],['اليوم الوطني','09-23'],['رمضان'],['عيد الفطر'],['عيد الأضحى'],['الجمعة البيضاء']];
 let db=null,P=[],D=[],S=[],X=[],B=[],U=[],ready={},set={tabby:8,tamara:8,combine:false,low:5},dirty=false,per='all',by='p',fc='',AY=[],arc=null;
